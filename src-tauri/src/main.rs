@@ -108,6 +108,7 @@ fn main() {
             wins::claim_project,
             wins::open_projects,
             wins::open_window,
+            wins::app_quit,
             att::att_dir,
             att::att_import,
             att::att_save,

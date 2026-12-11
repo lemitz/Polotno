@@ -138,4 +138,35 @@
     // проверяет только главное окно и только установленная версия
     if (installed && api.TAURI.window.getCurrentWindow().label === 'main') setTimeout(() => check(false), 8000);
   })();
+
+  /* ---------- выход ----------
+     Сначала сохраняем и ждём записи на диск, только потом закрываем окно.
+     Если сохранить не вышло — не выходим и говорим об этом: несохранённое не теряем. */
+  api.quitNative = async () => invoke('app_quit');
+  let leaving = false;
+  async function leave(btn) {
+    if (leaving) return;
+    // правка на месте живёт в DOM до конца редактирования — иначе она не попадёт в файл
+    api.endEdit(); api.endEdgeEdit(false); api.endGroupEdit(false);
+    leaving = true;
+    if (btn) btn.disabled = true;
+    api.setStatus('busy', 'сохраняю…');
+    let ok = false;
+    try { ok = await api.flushAll(); } catch (_) { ok = false; }
+    if (!ok) {
+      leaving = false;
+      if (btn) btn.disabled = false;
+      api.setStatus('err', 'не сохранилось');
+      toast('Не вышло сохранить, приложение не закрываю. Попробуй скачать файл (Ctrl+S)', 'Скачать', api.doExport);
+      return;
+    }
+    api.setStatus('', 'сохранено');
+    try { await api.quitApp(); } catch (e) { toast('Не закрылось: ' + e); }
+    // команда не дошла — возвращаем кнопку, чтобы можно было повторить
+    leaving = false;
+    if (btn) btn.disabled = false;
+  }
+  api.addTool({ id: 'quitBtn', where: 'r', tip: 'Выйти из Полотна (сначала сохранит)',
+    icon: '<svg class="i" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>',
+    on: btn => leave(btn) });
 });
