@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lemitz/Polotno/releases"><img src="https://img.shields.io/badge/version-0.6.0-8b8cff" alt="Version 0.6.0"></a>
+  <a href="https://github.com/lemitz/Polotno/releases"><img src="https://img.shields.io/badge/version-0.6.1-8b8cff" alt="Version 0.6.1"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078d4" alt="Windows 10 / 11 x64">
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-24c8db" alt="Tauri 2">
   <img src="https://img.shields.io/badge/rendering-DOM%20%2B%20WebGL2-b7ff00" alt="DOM + WebGL2">
@@ -88,6 +88,7 @@ This is the desktop build of the canvas that lives on [kobyla.by](https://kobyla
 - Own file type **`.polotno`**: a zip with the workspace and the attachments it uses. `Ctrl+S` saves, `Ctrl+O` opens; double-click a `.polotno` file in Explorer to open it in the running app. Old `.polotno` / `.json` files (plain JSON) open as well
 - **Export**: PNG or SVG of the whole canvas or of the selection (select a group to export just it), self-contained SVG with fonts and images inside; Markdown for Obsidian with `[[#heading]]` links and attachments copied next to the file; JSON for kobyla.by with attachments inlined
 - Undo and redo (`Ctrl+Z` / `Ctrl+Shift+Z`), up to 100 steps per canvas
+- **Quit button** in the top-right toolbar: saves the canvas and waits for the write to finish, and only then closes the app. If the save fails the app stays open and offers to download the JSON
 
 **Everything else**
 - **Automatic updates** for the installed version: a few seconds after start the app checks GitHub Releases, offers the new version and installs it in the background (signed with minisign, the signature is verified before installing), then restarts
@@ -184,8 +185,8 @@ The release profile is tuned for size (`opt-level = "s"`, LTO, symbols stripped)
 The [Windows workflow](.github/workflows/release.yml) runs for pull requests to `main`, version tags and manual dispatches. It checks that the npm, Rust and Tauri versions match (and match the tag), runs the Rust tests, builds the signed installer and the portable executable, and uploads them plus `SHA256SUMS.txt` as the `polotno-windows` artifact. **Only a pushed version tag publishes a GitHub Release**, with the text from [`RELEASE_NOTES.md`](RELEASE_NOTES.md) and a generated `latest.json` for the updater:
 
 ```bash
-git tag -a v0.6.0 -m "Polotno v0.6.0"
-git push origin v0.6.0
+git tag -a v0.6.1 -m "Polotno v0.6.1"
+git push origin v0.6.1
 ```
 
 The version lives in five places that must agree: `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` and `src-tauri/tauri.conf.json`.

@@ -7,6 +7,7 @@ use std::{
         atomic::{AtomicU32, Ordering},
         Mutex,
     },
+    time::Duration,
 };
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window};
 
@@ -119,4 +120,27 @@ pub fn on_destroyed(app: &AppHandle, label: &str) {
     if let Ok(mut o) = app.state::<Wins>().owners.lock() {
         o.retain(|_, l| l != label);
     }
+}
+
+/// Выход из приложения по кнопке. Фронт сначала сохраняет полотно и ждёт записи на диск,
+/// и только потом зовёт эту команду.
+///
+/// Дополнительное окно просто закрывается. Главное — закрывается тоже, но процесс завершается
+/// лишь после того, как окно правда ушло (`Destroyed`). Так не бывает, чтобы приложение
+/// вышло, а несохранённое осталось в памяти. Кнопка зовётся один раз: второй вызов её игнорирует.
+#[tauri::command]
+pub fn app_quit(app: AppHandle, window: Window) -> Res<()> {
+    let label = window.label().to_string();
+    window.destroy().map_err(err)?;
+    if label != "main" {
+        return Ok(());
+    }
+    std::thread::spawn(move || {
+        // окно уничтожается сразу после ответа; ждём этого, потом гасим процесс
+        std::thread::sleep(Duration::from_millis(300));
+        if app.get_webview_window("main").is_none() {
+            app.exit(0);
+        }
+    });
+    Ok(())
 }

@@ -1,4 +1,16 @@
-# Polotno v0.6.0
+# Polotno v0.6.1
+
+This release adds the button the app was missing: a way to quit, without risking unsaved work.
+
+## Quit button
+
+- **A quit button in the top-right toolbar**, in the same style as the other buttons next to the zoom and import controls. It saves first and closes only after the save has been written to disk.
+- **The save is awaited, not fired and forgotten.** Any edit still open on the canvas is committed, the current canvas and the canvas list are written, and the window is destroyed only after those writes finish.
+- **If the save fails, the app stays open.** The status says the canvas was not saved, and a message offers to download the JSON instead of quietly losing the work.
+- **The process ends only after the window has really closed.** Rust destroys the window and then exits the process; if the window is still there, the app does not quit, so closing can never outrun saving.
+- **Closing a window with the title-bar X behaves as before**: unsaved changes are flushed on close, but the app keeps running while other windows are open.
+
+Portable and installed builds both get the button. There is nothing to migrate: canvases, attachments and backups are unchanged.
 
 This release hardens external links and link previews, and adds regression coverage for workspace files, storage paths and backups.
 

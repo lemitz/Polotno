@@ -696,6 +696,8 @@ function load(raw) {
 
 /* ---------- сохранение ---------- */
 let saveT = 0;
+// нативная команда выхода (регистрирует js/desk.js); в браузере её нет
+let quitNative = null;
 function setStatus(kind, text) {
   saveEl.className = 'save' + (kind ? ' ' + kind : '');
   $('.lb', saveEl).textContent = text;
@@ -728,6 +730,23 @@ function persist() {
     setStatus('err', 'не влезло в память браузера, скачай JSON');
     return false;
   }
+}
+// Перед выходом: сохраняем всё, что может быть не сохранено, и ждём записи на диск.
+// Возвращает true, только если полотно и список полотен реально записаны.
+async function flushAll() {
+  try { if (P) P.view = { x: target.x, y: target.y, scale: target.s }; } catch (_) {}
+  clearTimeout(saveT); saveT = 0;
+  let ok = true;
+  try { ok = (await persist()) !== false; } catch (_) { ok = false; }
+  try { await saveIndex(); } catch (_) { ok = false; }
+  try { await diskQ; } catch (_) { ok = false; }
+  return ok;
+}
+// Десктоп: закрыть окно. Для главного окна Rust завершит процесс уже после того,
+// как это окно правда закрылось, чтобы не потерять несохранённое.
+async function quitApp() {
+  if (typeof quitNative === 'function') await quitNative();
+  else TAURI.window.getCurrentWindow().destroy().catch(() => {});
 }
 function touch() {
   setStatus('busy', 'сохраняю…');
@@ -2432,6 +2451,8 @@ const api = {
   on, fire, needDraw, schedule, setSel, select: ids => setSel(ids), flyTo, fit: (cs, instant) => fit(cs || P.cards, instant), jump: jumpView, jumpView, toWorld, zoomAt,
   bounds, estH, edgeCurve, groupRect, gById, addCard, addEdge, removeCards, checkpoint, touch, renderAll, refreshCardBody, raise,
   persist, saveIndex, openProject, fullWorkspace, workspace, stripPriv, normalize, toast, ask, isEditing, renderMarkdown,
+  endEdit, endEdgeEdit, endGroupEdit, flushAll, quitApp,
+  set quitNative(f) { quitNative = f; },
   attUrl, isAtt, attFile, baseName, extOf, kindByExt, fmtSize, doExport, setStatus, setTitle, showTip, hideTip,
   menu: openMenu, closeMenu, addTool, addKey, group: groupSel, ungroup: ungroupSel, undo, redo, openPath, importText,
   set glHit(f) { glHit = f; }, set exportMenu(f) { exportMenu = f; },
