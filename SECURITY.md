@@ -16,6 +16,7 @@ What Polotno does **not** do:
 - **`.polotno` and JSON exports** are ordinary files with everything in them, attachments included. Share them only with people you mean to.
 - **Files from other people** deserve the same care as any download. *Open* on an attachment starts it with the program Windows assigns to its type, so an attachment inside someone else's `.polotno` is exactly as safe as the same file from an email. A canvas you open can also show pictures and YouTube thumbnails from the internet, which tells those servers your IP address.
 - Link previews are fetched by the app from any address you paste, including addresses on your local network.
+- The quit button saves first and closes only after the canvas and the canvas list have been written; if the write fails, the app stays open. The window can still be closed with the title-bar X, and then unsaved changes are flushed on close (a failed write there cannot keep the window open: Windows lets the user close it anyway).
 - The binaries are **not code-signed**. Check a download against `SHA256SUMS.txt` from the same release.
 
 ## Reporting a problem
