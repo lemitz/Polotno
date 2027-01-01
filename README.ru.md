@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lemitz/Polotno/releases"><img src="https://img.shields.io/badge/version-0.6.0-8b8cff" alt="Версия 0.6.0"></a>
+  <a href="https://github.com/lemitz/Polotno/releases"><img src="https://img.shields.io/badge/version-0.6.1-8b8cff" alt="Версия 0.6.1"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078d4" alt="Windows 10 / 11 x64">
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-24c8db" alt="Tauri 2">
   <img src="https://img.shields.io/badge/rendering-DOM%20%2B%20WebGL2-b7ff00" alt="DOM + WebGL2">
@@ -118,6 +118,7 @@
   - Markdown для Obsidian со ссылками `[[#заголовок]]`, вложения копируются рядом с файлом;
   - JSON для kobyla.by, вложения внутри
 - Отмена и возврат (`Ctrl+Z` / `Ctrl+Shift+Z`), до 100 шагов на полотно
+- **Кнопка выхода** в правой части панели: сохраняет полотно и ждёт записи на диск, и только потом закрывает приложение. Если сохранить не вышло, приложение остаётся открытым и предлагает скачать JSON
 
 **Остальное**
 - **Автообновление** установленной версии. Через несколько секунд после запуска приложение проверяет GitHub Releases и предлагает новую версию. Дальше оно скачивает и ставит её в фоне и перезапускается. Сборки подписаны minisign, подпись проверяется до установки
@@ -243,8 +244,8 @@ npx tauri build
 **Релиз на GitHub публикуется только по пушу тега версии**: текст берётся из [`RELEASE_NOTES.md`](RELEASE_NOTES.md), `latest.json` для автообновления генерируется:
 
 ```bash
-git tag -a v0.6.0 -m "Polotno v0.6.0"
-git push origin v0.6.0
+git tag -a v0.6.1 -m "Polotno v0.6.1"
+git push origin v0.6.1
 ```
 
 Версия живёт в пяти местах, и они должны совпадать: `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` и `src-tauri/tauri.conf.json`.
